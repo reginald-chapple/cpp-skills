@@ -1,26 +1,26 @@
 # cpp-skills
 
-A curated collection of **20 progressive-disclosure C++20 / C++23 engineering skills** for AI coding agents, covering modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) cross-platform portability, OpenSSF & SEI CERT C++ binary hardening, and high-performance embedded, SIMD/linear-algebra, and async networking domains.
+A curated collection of **26 progressive-disclosure C++20 / C++23 engineering skills** for AI coding agents, spanning modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) portability, OpenSSF & SEI CERT C++ binary hardening, embedded/SIMD/async-networking systems, and **Decision Intelligence, Operations Research, Spatial Planning & Universal Probabilistic Simulation**.
 
 ## Architecture & Design Principles
 
-Each skill under [`skills/`](./skills/) is structured for **progressive disclosure** so agents keep a minimal context footprint until deep domain detail is needed:
+Each skill under [`skills/`](./skills/) is structured for **progressive disclosure** so agents maintain a minimal context footprint until deep domain reference material is needed:
 
 ```text
 skills/
 └── cpp-<skill-name>/
     ├── SKILL.md            # ~55–65 lines: high-signal rules, traps, Scope Distinction, CLI checks
     └── references/
-        └── *.md            # ~120–220 lines: comparison tables, compile-verified C++20/23 code & shims
+        └── *.md            # ~120–230 lines: comparison tables, compile-verified C++20/23 code & shims
 ```
 
 - **Modern C++20 / C++23 First:** Defaults to Rule of Zero, `std::unique_ptr`, `std::span` / `std::mdspan`, `<concepts>`, `constexpr` / `consteval` / `constinit`, `<format>` / `<print>`, `std::expected`, `std::jthread`, and target-centric Modern CMake (`3.28+`).
-- **Compile- & Sanitizer-Verified:** Standalone code examples across all 44 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, and ThreadSanitizer.
+- **Compile- & Sanitizer-Verified:** Standalone code blocks across all 56 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, and ThreadSanitizer.
 - **Empirically Verified Toolchain Portability:** Explicitly documents compiler vs. standard-library splits across **LLVM Clang / Apple Clang (`libc++`)**, **GCC (`libstdc++`)**, and **Microsoft Visual C++ (`MSVC v180` STL)** with `<version>` SD-6 feature-test guards and portable fallbacks.
 
 ---
 
-## Skill Catalog (20 Skills Across 6 Tiers)
+## Skill Catalog (26 Skills Across 7 Tiers)
 
 ### Tier 1 — Core Language, Ownership & Object Model
 
@@ -64,13 +64,24 @@ skills/
 | [`cpp-core-guidelines-and-modernization`](./skills/cpp-core-guidelines-and-modernization/SKILL.md) | Core Guidelines philosophy (`P.1–P.13`), naming/layout (`NL`), debunking C++ myths (`NR`), GSL (`not_null`, `narrow`), and legacy C / C++98 -> C++20/23 refactoring playbooks (`CPL`, `App. B`) | `core-guidelines-philosophy-naming-and-myths.md`, `legacy-cpp98-and-c-style-modernization.md` |
 | [`cpp-code-review`](./skills/cpp-code-review/SKILL.md) | Severity-tiered C++ PR & codebase audit workflow: mechanical compiler/sanitizer/`clang-tidy` gate + Blocker/High/Medium/Low review passes | `cpp-review-checklist-and-clang-tidy.md` |
 
-### Tier 6 — Domain-Specific Systems, Numerics & Async Networking
+### Tier 6 — Embedded, SIMD / Linear Algebra & Async Networking
 
 | Skill | Focus & Key Coverage | Reference Guides |
 | :--- | :--- | :--- |
 | [`cpp-embedded-and-realtime`](./skills/cpp-embedded-and-realtime/SKILL.md) | Freestanding & `-fno-exceptions -fno-rtti -fno-threadsafe-statics` C++, `P1152`-clean policy-typed `MmioReg` (`W1C` safety), link-time `operator new` poisoning, `StaticVector`, `consteval` Flash `.rodata` tables, and ISR-safe `SpscRing` | `mmio-volatile-isr-and-freestanding-cpp.md`, `deterministic-memory-no-rtti-and-rom-tables.md` |
 | [`cpp-simd-and-linear-algebra`](./skills/cpp-simd-and-linear-algebra/SKILL.md) | LU/Cholesky/QR/SVD solver selection, C++23 `std::mdspan` (`layout_right`/`layout_left`) zero-copy CBLAS/LAPACK/Accelerate/OpenBLAS interop, `Eigen` `auto` lazy-proxy trap & `EIGEN_RUNTIME_NO_MALLOC`, SoA + `<arm_neon.h>`/`AVX2` FMA, and IEEE 754 Neumaier summation | `mdspan-eigen-and-blas-lapack-interop.md`, `simd-intrinsics-soa-and-ieee754-stability.md` |
 | [`cpp-networking-and-async-io`](./skills/cpp-networking-and-async-io/SKILL.md) | `Boost.Asio` / standalone `Asio` C++20 `awaitable<T>` coroutines, per-session `strand` + single-writer channel pumps, `cancel_after` & `parallel_group`, `Boost.Beast` HTTP/1.1 & WebSocket smuggling/DoS defenses, TLS SNI, and POSIX `UniqueFd` `kqueue`/`epoll` | `asio-coroutines-strands-and-lifetimes.md`, `beast-http-websocket-and-posix-io.md` |
+
+### Tier 7 — Operations Research, Spatial Planning, Dynamical Math & Universal Prediction
+
+| Skill | Focus & Key Coverage | Reference Guides |
+| :--- | :--- | :--- |
+| [`cpp-linear-integer-and-stochastic-optimization`](./skills/cpp-linear-integer-and-stochastic-optimization/SKILL.md) | Kantorovich `LP`/`MILP` (`HiGHS` sparse CSC, Big-$M$ trickle-flow remedies, shadow prices & reduced costs), `CP-SAT` vs. `MILP`, Two-Stage Stochastic `SAA` + Rockafellar–Uryasev linearized $\text{CVaR}_\alpha$, and Strong-Wolfe `L-BFGS-B` | `lp-milp-highs-and-shadow-prices.md`, `stochastic-saa-cvar-and-lbfgsb.md` |
+| [`cpp-scheduling-graphs-and-discrete-event-simulation`](./skills/cpp-scheduling-graphs-and-discrete-event-simulation/SKILL.md) | Contiguous `CSR` DAGs, `CPM` + stochastic `QMC-PERT` merge bias & Criticality Index, Johnson-potential `MinCostMaxFlow`, `RCPSP` & `VRPTW` slack, and 4-ary heap / Calendar `DES` engines with Little's Law & `(s, S)` inventory | `csr-graphs-cpm-pert-and-network-flows.md`, `des-event-queues-and-rcpsp-routing.md` |
+| [`cpp-computational-geometry-and-spatial-planning`](./skills/cpp-computational-geometry-and-spatial-planning/SKILL.md) | ENU metric projection, Shewchuk orientation filters, `Boost.Geometry` setback buffering & boolean clipping, STR bulk-packed `bgi::rtree`, `int32_t` exact `Voronoi` catchments, origin-shifted `FAR` / solar shadow envelopes, and 2D `BSSF` packing | `boost-geometry-polygons-rtrees-and-voronoi.md`, `spatial-capacity-solar-envelopes-and-2d-packing.md` |
+| [`cpp-numerical-calculus-odes-and-quadrature`](./skills/cpp-numerical-calculus-odes-and-quadrature/SKILL.md) | Complex-step & forward-mode `Dual<double>` autodiff, `gauss_kronrod` / `tanh_sinh` / Gauss–Hermite / Smolyak sparse-grid quadrature, `toms748_solve`, FSAL `RK45` (`DOPRI5`) + stiffness detection, Full-Truncation CIR SDEs, and QR Lyapunov exponents | `dual-autodiff-brent-and-quadrature-grids.md`, `rk45-sundials-sdes-and-dynamical-stability.md` |
+| [`cpp-probabilistic-forecasting-choice-and-qmc`](./skills/cpp-probabilistic-forecasting-choice-and-qmc/SKILL.md) | Unified $K=1\dots K\ge 2$ prediction: shifted `log1p` LSE, Welford/Chan covariance, Conjugate NIG Student-$t$, Householder-QR IRLS GLMs, Joseph Kalman/UKF, Hunter MM Plackett–Luce, Nested/Mixed Logit, Pearl `do`-counterfactuals, Owen-scrambled Sobol QMC (`normsinv`), Leapfrog HMC, Sobol $S_i/S_{Ti}$, and MAUT/EVPI | `glms-conjugate-nig-kalman-and-choice-models.md`, `sobol-qmc-hmc-sensitivity-and-evpi.md` |
+| [`cpp-simulation-credibility-scoring-and-realtime-streaming`](./skills/cpp-simulation-credibility-scoring-and-realtime-streaming/SKILL.md) | Mandatory convergence/tail gates (Vehtari folded split-$\hat{R}\le 1.01$, Bulk/Tail `ESS`, PSIS Pareto $\hat{k}\le 0.70$), strictly proper scoring (`CRPS`, Log, Brier, Energy), `MMS`/`GCI`/`SBC` (`NASA-HDBK-7009B`), 3-tier `Perm`/`Epoch`/by-value `Scratch` arenas, `AtomicTripleBuffer` + `SpscCommandRing`, and binary WebSocket SoA WebGL framing | `rhat-ess-psis-proper-scoring-and-vv.md`, `three-tier-arenas-triple-buffer-and-ws-streaming.md` |
 
 ---
 
@@ -102,6 +113,8 @@ Guidance across this collection is synthesized and verified against:
 - **OpenSSF Best Practices Working Group** — *Compiler Options Hardening Guide for C and C++* (2026)
 - **CMU Software Engineering Institute (SEI)** — *SEI CERT C++ Coding Standard*
 - **Microsoft Learn** — *Microsoft C++, C, and Assembler Documentation (`MSVC v180`)*
+- **NASA-HDBK-7009B (2026)** & **ASME V&V 20 / 40** — Credibility of Computational Modeling, V&V, and UQ
+- **Operations Research & Probabilistic Modeling** — Kantorovich (`LP`), HiGHS, Nocedal (`L-BFGS-B`), Rockafellar–Uryasev (`CVaR`), Kenneth Train (*Discrete Choice Methods with Simulation*), Gneiting & Raftery (*Strictly Proper Scoring Rules*), Vehtari et al. (Split-$\hat{R}$, `ESS`, `PSIS`), and Joe–Kuo / Saltelli–Jansen (`Sobol QMC`)
 - **Ayman Alheraki** — *Modern C++ From Zero to Professional* (2026)
 - **Bruce Eckel** — *Thinking in C++, 2nd Edition*
 
