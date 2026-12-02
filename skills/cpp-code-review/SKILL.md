@@ -16,7 +16,7 @@ description: >-
 
 A structured, severity-tiered C++ review workflow synthesized from the **ISO C++ Core Guidelines**, **CMU SEI CERT C++**, **OpenSSF Compiler Hardening Guide (2026)**, and **LLVM `clang-tidy` check suites**.
 
-> **Scope Distinction:** Use **`cpp-code-review`** to audit diffs, pull requests, headers, and `CMakeLists.txt` with a prioritized checklist. Dive into **`cpp-secure-coding-and-hardening`** for binary hardening/crypto/SBOM setup, **`cpp-core-guidelines-and-modernization`** for legacy refactoring patterns, **`cpp-concurrency-atomics-and-coroutines`** for deep async mechanics, and **`cpp-cmake-modules-and-project-architecture`** for full build architecture.
+> **Scope Distinction:** Use **`cpp-code-review`** to audit diffs, pull requests, headers, and `CMakeLists.txt` with a prioritized checklist. Pair with **`cpp-verification-and-static-analysis`** to execute multi-layer mechanical proofs (`-flifetime-safety`, `-Wunsafe-buffer-usage`, `-Wthread-safety`, `[[clang::nonblocking]]`, `clang++ --analyze`, `constexpr` UB oracles, `-Xclang -verify` negative tests, and `scripts/verify_cpp.sh`). Dive into **`cpp-secure-coding-and-hardening`** for binary hardening/crypto/SBOM setup, **`cpp-core-guidelines-and-modernization`** for legacy refactoring patterns, **`cpp-concurrency-atomics-and-coroutines`** for deep async mechanics, and **`cpp-cmake-modules-and-project-architecture`** for full build architecture.
 
 ## Review Procedure
 
