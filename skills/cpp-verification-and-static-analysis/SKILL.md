@@ -44,17 +44,20 @@ Never declare C++ code "verified" from a plain default compile. Execute all appl
 5. **Layer 5 — Negative Compile-Fail Proofs (`-Xclang -verify` & Minimal Archetypes)**
    - Prove invalid uses are *rejected*: test Concept boundaries with minimal archetypes (`static_assert(!CanInvoke<BadType>)`) and `.verify.cpp` suites (`clang++ -std=c++23 -fsyntax-only -Xclang -verify`) asserting exact `// expected-error {{...}}` / `// expected-warning {{...}}` diagnostics.
 
-6. **Layer 6 — Hardened Stdlib & Dynamic Sanitizer Matrix**
-   - Execute tests under `-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG` (GCC: `-D_GLIBCXX_DEBUG`) + `-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined,nullability,implicit-integer-truncation,local-bounds,float-divide-by-zero` with `ASAN_OPTIONS=detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1` and `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`, followed by a separate `-fsanitize=thread` pass (and upstream LLVM `memory`/`type`/`realtime` sanitizers where applicable).
+6. **Layer 6 — Hardened Stdlib, Dynamic Sanitizers & Byte-Exact Leak Gate (C++23 & `.NET`)**
+   - Execute tests under `-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG` (GCC: `-D_GLIBCXX_DEBUG`) + `-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined,nullability,implicit-integer-truncation,local-bounds,float-divide-by-zero` with `ASAN_OPTIONS=detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:detect_leaks=1` (automatically falling back to `MallocStackLogging=1 /usr/bin/leaks --atExit` on Apple Clang where `LSan` is absent), plus `dotnet test` + atomic `live_allocations == 0` checks for `.NET` P/Invoke slices (see **`cpp-dotnet-interop-and-cli`**).
 
-## Automated Multi-Pass Runner
+## Automated Multi-Pass & End-of-Slice Runners
 
-Run the bundled verification script on headers, `.cpp` translation units, `.verify.cpp` negative tests, or directories:
+Run `check_slice_memory.sh` before marking any C++23, `.NET` interop, or `C++/CLI` vertical slice complete (also enforced automatically by `.agents/hooks.json` `Stop` hook):
 
 ```sh
-./skills/cpp-verification-and-static-analysis/scripts/verify_cpp.sh --mode all include/ src/ tests/
-# Include --safe-buffers to enforce -Wunsafe-buffer-usage and --run to execute sanitizer binaries:
-./skills/cpp-verification-and-static-analysis/scripts/verify_cpp.sh --safe-buffers --run tests/my_test.cpp
+# End-of-slice gate (partitions ISO C++, C++/CLI & .NET C#, runs all static + runtime leak gates, writes pass stamp):
+./skills/cpp-verification-and-static-analysis/scripts/check_slice_memory.sh --changed
+./skills/cpp-verification-and-static-analysis/scripts/check_slice_memory.sh slices/my_slice/
+
+# Direct C++ multi-pass runner (auto-discovers Homebrew LLVM clang-tidy + LSan / macOS leaks):
+./skills/cpp-verification-and-static-analysis/scripts/verify_cpp.sh --safe-buffers --run include/ src/ tests/
 ```
 
 ## References

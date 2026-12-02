@@ -20,19 +20,12 @@ A structured, severity-tiered C++ review workflow synthesized from the **ISO C++
 
 ## Review Procedure
 
-1. **Step 0 — Automated Mechanical Gate (Run Before Reading Line by Line)**
-   Execute strict warnings (`-Wall -Wextra -Wpedantic` / `/W4 /permissive-`), hardened stdlib assertions, sanitizers, standalone header checks, and `clang-tidy`:
+1. **Step 0 — Automated Mechanical Gate (Or Snippet Symbolic-Trace Fallback)**
+   - **Compilable files / slices:** Run `./skills/cpp-verification-and-static-analysis/scripts/check_slice_memory.sh <paths...>` (executes strict warnings, `-flifetime-safety`, `clang++ --analyze`, `clang-tidy`, hardened `ASan`+`UBSan`+`LSan`/`leaks`, and `.NET` interop checks):
    ```sh
-   # 1. Strict C++23 warnings + libc++ bounds traps + ASan/UBSan (run TSan in a second job)
-   clang++ -std=c++23 -O1 -g -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion \
-     -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference -Wformat=2 \
-     -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST -fsanitize=address,undefined <files...>
-
-   # 2. Verify every header is self-contained + run clang-tidy check suites
-   for h in include/**/*.hpp; do clang++ -std=c++23 -x c++-header -fsyntax-only "$h"; done
-   clang-tidy -p build <files...>
+   ./skills/cpp-verification-and-static-analysis/scripts/check_slice_memory.sh include/ src/ tests/
    ```
-   *(On GCC `libstdc++`, substitute `-D_GLIBCXX_ASSERTIONS`; ensure `.clang-tidy` enables `bugprone-*`, `cppcoreguidelines-*`, `cert-*`, `modernize-*`, `performance-*`, and `concurrency-*`.)*
+   - **Uncompilable code snippets, header fragments, math/`mdspan` kernels, or `.NET` boundaries:** Immediately switch to **[Line-by-Line Memory & Lifetime Provenance Audit](./references/memory-safety-audit.md)** and emit the mandatory **Handle -> Backing Owner -> Invalidation Line** provenance table before approving!
 
 2. **Pass 1 — Blocker / High (Lifetime, UB, Concurrency & Security)**
    - **Dangling views, lambdas & coroutines:** Returning `std::string_view`/`std::span`/references to locals or temporaries; storing `string_view`/`span` members bound to rvalues; `[&]` lambdas outliving stack frames (`EXP61-CPP`); coroutine functions taking `string_view`/`const T&` parameters or temporaries across `co_await`!
@@ -54,3 +47,4 @@ Group findings by severity (`Blocker`, `High`, `Medium`, `Low`), citing `file:li
 
 ## References
 - [Complete C++20/23 Review Checklist & `.clang-tidy` Baseline](./references/cpp-review-checklist-and-clang-tidy.md) — 6 category-by-category audit tables (`Anti-Pattern` vs. `Preferred Fix`), production `.clang-tidy` config, and PR report template.
+- [Line-by-Line Memory & Lifetime Provenance Audit (`memory-safety-audit`)](./references/memory-safety-audit.md) — Mandatory Handle-to-Owner provenance table for uncompilable snippets, `std::mdspan`/`Eigen`/`ScratchArena` math views, async lambdas/coroutines, and `.NET` P/Invoke & `/clr` boundaries.

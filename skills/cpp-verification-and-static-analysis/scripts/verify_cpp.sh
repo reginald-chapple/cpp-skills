@@ -3,9 +3,22 @@
 # Executes NOLINT hygiene, standalone header checks, Clang Sema/CFG contracts
 # (Lifetime Safety, Safe Buffers, Thread Safety, Function Effects, ByteCode
 # constexpr), -Xclang -verify negative tests, Clang Static Analyzer (--analyze),
-# optional clang-tidy, and hardened ASan/UBSan/TSan dynamic execution.
+# clang-tidy (with inline memory/lifetime fallback), and hardened ASan/UBSan +
+# byte-exact LeakSanitizer (or macOS /usr/bin/leaks --atExit) dynamic execution.
 
 set -euo pipefail
+
+# Auto-discover keg-only Homebrew LLVM (clang++, clang-tidy, llvm-symbolizer) on macOS
+for llvm_dir in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
+  if [ -d "$llvm_dir" ]; then
+    PATH="$llvm_dir:$PATH"
+  fi
+done
+export PATH
+
+if [ -z "${ASAN_SYMBOLIZER_PATH:-}" ] && command -v llvm-symbolizer >/dev/null 2>&1; then
+  export ASAN_SYMBOLIZER_PATH="$(command -v llvm-symbolizer)"
+fi
 
 MODE="all"
 STD="c++23"
@@ -29,9 +42,9 @@ Options:
   -I, --include-dir <dir>                               Add header search path (repeatable)
   -D <macro[=val]>                                      Add preprocessor definition (repeatable)
   --safe-buffers                                        Enforce -Wunsafe-buffer-usage in Sema gate
-  --run                                                 Compile & run .cpp targets with ASan+UBSan+Hardening
+  --run                                                 Compile & run .cpp targets with ASan+UBSan+Leak check
   --tsan                                                Also compile & run .cpp targets with ThreadSanitizer
-  --cxx <compiler>                                      Override C++ compiler (default: $CXX, clang++, g++)
+  --cxx <compiler>                                      Override C++ compiler (default: $CXX, LLVM clang++, g++)
   -h, --help                                            Show this help message
 EOF
 }
@@ -82,9 +95,9 @@ fi
 
 if [ -z "$CXX_BIN" ]; then
   if command -v clang++ >/dev/null 2>&1; then
-    CXX_BIN="clang++"
+    CXX_BIN="$(command -v clang++)"
   elif command -v g++ >/dev/null 2>&1; then
-    CXX_BIN="g++"
+    CXX_BIN="$(command -v g++)"
   else
     echo "error: neither clang++ nor g++ found in PATH." >&2
     exit 2
@@ -94,6 +107,14 @@ fi
 IS_CLANG=0
 if printf '#ifdef __clang__\n1\n#endif\n' | "$CXX_BIN" -E -x c++ - 2>/dev/null | grep -q '^1$'; then
   IS_CLANG=1
+fi
+
+MACOS_SYSROOT_ARGS=()
+if [ "$(uname -s)" = "Darwin" ] && command -v xcrun >/dev/null 2>&1; then
+  SDK_PATH="$(xcrun --show-sdk-path 2>/dev/null || true)"
+  if [ -n "$SDK_PATH" ]; then
+    MACOS_SYSROOT_ARGS=("-isysroot" "$SDK_PATH")
+  fi
 fi
 
 STDLIB_HARDEN_DEBUG=()
@@ -111,7 +132,25 @@ probe_flags() {
 }
 
 probe_link_flag() {
-  printf 'int main() { return 0; }\n' | "$CXX_BIN" -std="$STD" "$@" -x c++ - -o /dev/null >/dev/null 2>&1
+  local tmp_probe="${TMPDIR:-/tmp}/cpp_probe_$$"
+  local ok=1
+  if printf 'int main() { return 0; }\n' | "$CXX_BIN" -std="$STD" "$@" -x c++ - -o "$tmp_probe" >/dev/null 2>&1; then
+    ok=0
+  fi
+  rm -rf "$tmp_probe" "${tmp_probe}.dSYM"
+  return "$ok"
+}
+
+probe_asan_lsan() {
+  local tmp_probe="${TMPDIR:-/tmp}/cpp_lsan_probe_$$"
+  local ok=1
+  if printf 'int main() { return 0; }\n' | "$CXX_BIN" -std="$STD" -fsanitize=address -x c++ - -o "$tmp_probe" >/dev/null 2>&1; then
+    if (ASAN_OPTIONS="detect_leaks=1" "$tmp_probe") >/dev/null 2>&1; then
+      ok=0
+    fi
+  fi
+  rm -rf "$tmp_probe" "${tmp_probe}.dSYM"
+  return "$ok"
 }
 
 BASE_WARN=(
@@ -131,6 +170,7 @@ if [ "$IS_CLANG" -eq 1 ]; then
   fi
   for wf in \
     "-Wlifetime-safety-validations" \
+    "-Wlifetime-safety-experimental-invalidation" \
     "-Wdangling" \
     "-Wdangling-gsl" \
     "-Wreturn-stack-address" \
@@ -173,13 +213,30 @@ for target in "${TARGETS[@]}"; do
     while IFS= read -r -d '' found; do
       classify_file "$found"
     done < <(find "$target" \
-      \( -name .git -o -name 'build*' -o -name 'cmake-build*' -o -name vcpkg_installed -o -name refs \) -prune \
+      \( -name .git -o -name 'build*' -o -name 'cmake-build*' -o -name bin -o -name obj -o -name vcpkg_installed -o -name refs -o -name apps -o -name .cache \) -prune \
       -o -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.hh' -o -name '*.hxx' -o -name '*.cpp' -o -name '*.cc' -o -name '*.cxx' \) -print0 | sort -z)
   else
     echo "error: path not found: $target" >&2
     exit 2
   fi
 done
+
+has_clang_tidy_config() {
+  local dir
+  dir="$(cd "$(dirname "$1")" && pwd)"
+  while true; do
+    if [ -f "$dir/.clang-tidy" ] || [ -f "$dir/_clang-tidy" ]; then
+      return 0
+    fi
+    if [ "$dir" = "/" ]; then
+      return 1
+    fi
+    dir="$(dirname "$dir")"
+  done
+}
+
+# Default high-signal memory, lifetime & ownership checks when no .clang-tidy file exists
+DEFAULT_TIDY_CHECKS="-*,clang-analyzer-*,bugprone-dangling-handle,bugprone-use-after-move,bugprone-unchecked-optional-access,bugprone-sizeof-expression,bugprone-unused-return-value,bugprone-standalone-empty,cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,cppcoreguidelines-special-member-functions,cppcoreguidelines-rvalue-reference-param-not-moved,cppcoreguidelines-slicing,misc-uniqueptr-reset-release,performance-move-const-arg"
 
 FAILURES=0
 PASSES=0
@@ -281,19 +338,28 @@ if should_run "analyze" && [ "${#NORMAL_SRCS[@]}" -gt 0 ]; then
   fi
 fi
 
-# Gate 6: clang-tidy (if installed)
+# Gate 6: clang-tidy (uses project .clang-tidy if present, else memory/lifetime baseline)
 if should_run "tidy" && [ "${#NORMAL_SRCS[@]}" -gt 0 ]; then
   if command -v clang-tidy >/dev/null 2>&1; then
-    TIDY_ARGS=()
+    TIDY_DB_ARGS=()
     if [ -n "$BUILD_DIR" ] && [ -f "$BUILD_DIR/compile_commands.json" ]; then
-      TIDY_ARGS+=("-p" "$BUILD_DIR")
+      TIDY_DB_ARGS+=("-p" "$BUILD_DIR")
     fi
-    run_gate "Gate 6a: clang-tidy --verify-config" clang-tidy --verify-config ${TIDY_ARGS[@]+"${TIDY_ARGS[@]}"}
     for src in "${NORMAL_SRCS[@]}"; do
-      if [ "${#TIDY_ARGS[@]}" -gt 0 ]; then
-        run_gate "Gate 6b: clang-tidy ($src)" clang-tidy "${TIDY_ARGS[@]}" "$src"
+      TIDY_CHECK_ARGS=()
+      if ! has_clang_tidy_config "$src"; then
+        TIDY_CHECK_ARGS+=("-checks=$DEFAULT_TIDY_CHECKS" "-warnings-as-errors=*")
+      fi
+      if [ "${#TIDY_DB_ARGS[@]}" -gt 0 ]; then
+        run_gate "Gate 6: clang-tidy memory & lifetime checks ($src)" \
+          clang-tidy ${TIDY_DB_ARGS[@]+"${TIDY_DB_ARGS[@]}"} \
+          ${TIDY_CHECK_ARGS[@]+"${TIDY_CHECK_ARGS[@]}"} "$src"
       else
-        run_gate "Gate 6b: clang-tidy ($src)" clang-tidy "$src" -- "-std=$STD" ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"}
+        run_gate "Gate 6: clang-tidy memory & lifetime checks ($src)" \
+          clang-tidy ${TIDY_CHECK_ARGS[@]+"${TIDY_CHECK_ARGS[@]}"} "$src" -- \
+          "-std=$STD" ${MACOS_SYSROOT_ARGS[@]+"${MACOS_SYSROOT_ARGS[@]}"} \
+          ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+          ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"}
       fi
     done
   elif [ "$MODE" = "tidy" ]; then
@@ -302,7 +368,7 @@ if should_run "tidy" && [ "${#NORMAL_SRCS[@]}" -gt 0 ]; then
   fi
 fi
 
-# Gate 7: Dynamic Sanitizer Execution (--run / --tsan)
+# Gate 7: Dynamic Sanitizer + Byte-Exact Leak Execution (--run / --tsan)
 if [ "$RUN_SANITIZERS" -eq 1 ] || [ "$RUN_TSAN" -eq 1 ]; then
   TMP_BIN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cpp_verify.XXXXXX")"
   trap 'rm -rf "$TMP_BIN_DIR"' EXIT
@@ -314,43 +380,115 @@ if [ "$RUN_SANITIZERS" -eq 1 ] || [ "$RUN_TSAN" -eq 1 ]; then
     fi
   done
 
-  idx=0
-  for src in "${NORMAL_SRCS[@]}"; do
-    if ! grep -Eq '^[[:space:]]*(int|auto)[[:space:]]+main[[:space:]]*\(' "$src"; then
-      continue
-    fi
-    idx=$((idx + 1))
-    if [ "$RUN_SANITIZERS" -eq 1 ]; then
-      bin_asan="$TMP_BIN_DIR/asan_$idx"
-      run_asan_target() {
-        "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer -fno-optimize-sibling-calls \
-          ${STDLIB_HARDEN_DEBUG[@]+"${STDLIB_HARDEN_DEBUG[@]}"} \
-          ${CLANG_CONTRACT_FLAGS[@]+"${CLANG_CONTRACT_FLAGS[@]}"} \
-          ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
-          "-fsanitize=$SAN_CHECKS" "$src" -o "$bin_asan"
-        ASAN_OPTIONS="detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:strict_init_order=1" \
-        UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" \
-          "$bin_asan"
-      }
-      run_gate "Gate 7a: Hardened ASan+UBSan execution ($src)" run_asan_target
-    fi
+  HAS_NATIVE_LSAN=0
+  if [ "$RUN_SANITIZERS" -eq 1 ] && probe_asan_lsan; then
+    HAS_NATIVE_LSAN=1
+  fi
 
-    if [ "$RUN_TSAN" -eq 1 ]; then
-      bin_tsan="$TMP_BIN_DIR/tsan_$idx"
-      run_tsan_target() {
-        "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
-          ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
-          ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
-          -fsanitize=thread "$src" -o "$bin_tsan"
-        TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" "$bin_tsan"
-      }
-      run_gate "Gate 7b: ThreadSanitizer execution ($src)" run_tsan_target
-    fi
-  done
+  MAIN_SRCS=()
+  LIB_SRCS=()
+  if [ "${#NORMAL_SRCS[@]}" -gt 0 ]; then
+    for src in "${NORMAL_SRCS[@]}"; do
+      if grep -Eq '^[[:space:]]*(int|auto)[[:space:]]+main[[:space:]]*\(' "$src"; then
+        MAIN_SRCS+=("$src")
+      else
+        LIB_SRCS+=("$src")
+      fi
+    done
+  fi
+
+  idx=0
+  if [ "${#MAIN_SRCS[@]}" -gt 0 ]; then
+    for src in "${MAIN_SRCS[@]}"; do
+      idx=$((idx + 1))
+      if [ "$RUN_SANITIZERS" -eq 1 ]; then
+        bin_asan="$TMP_BIN_DIR/asan_$idx"
+        run_asan_target() {
+          local asan_opts="detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:strict_init_order=1"
+          if [ "$HAS_NATIVE_LSAN" -eq 1 ]; then
+            asan_opts="$asan_opts:detect_leaks=1"
+          fi
+          if [ "${#LIB_SRCS[@]}" -gt 0 ]; then
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer -fno-optimize-sibling-calls \
+              ${STDLIB_HARDEN_DEBUG[@]+"${STDLIB_HARDEN_DEBUG[@]}"} \
+              ${CLANG_CONTRACT_FLAGS[@]+"${CLANG_CONTRACT_FLAGS[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              "-fsanitize=$SAN_CHECKS" "$src" "${LIB_SRCS[@]}" -o "$bin_asan" || \
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer -fno-optimize-sibling-calls \
+              ${STDLIB_HARDEN_DEBUG[@]+"${STDLIB_HARDEN_DEBUG[@]}"} \
+              ${CLANG_CONTRACT_FLAGS[@]+"${CLANG_CONTRACT_FLAGS[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              "-fsanitize=$SAN_CHECKS" "$src" -o "$bin_asan"
+          else
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer -fno-optimize-sibling-calls \
+              ${STDLIB_HARDEN_DEBUG[@]+"${STDLIB_HARDEN_DEBUG[@]}"} \
+              ${CLANG_CONTRACT_FLAGS[@]+"${CLANG_CONTRACT_FLAGS[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              "-fsanitize=$SAN_CHECKS" "$src" -o "$bin_asan"
+          fi
+          ASAN_OPTIONS="$asan_opts" UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" "$bin_asan"
+        }
+        if [ "$HAS_NATIVE_LSAN" -eq 1 ]; then
+          run_gate "Gate 7a: Hardened ASan+UBSan+LSan execution ($src)" run_asan_target
+        else
+          run_gate "Gate 7a: Hardened ASan+UBSan execution ($src)" run_asan_target
+          if [ "$(uname -s)" = "Darwin" ] && [ -x /usr/bin/leaks ]; then
+            bin_leaks="$TMP_BIN_DIR/leaks_$idx"
+            run_macos_leaks_target() {
+              if [ "${#LIB_SRCS[@]}" -gt 0 ]; then
+                "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+                  ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+                  ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+                  "$src" "${LIB_SRCS[@]}" -o "$bin_leaks" || \
+                "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+                  ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+                  ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+                  "$src" -o "$bin_leaks"
+              else
+                "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+                  ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+                  ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+                  "$src" -o "$bin_leaks"
+              fi
+              MallocStackLogging=1 /usr/bin/leaks --atExit -- "$bin_leaks"
+            }
+            run_gate "Gate 7a-macOS: /usr/bin/leaks --atExit byte-leak check ($src)" run_macos_leaks_target
+          fi
+        fi
+      fi
+
+      if [ "$RUN_TSAN" -eq 1 ]; then
+        bin_tsan="$TMP_BIN_DIR/tsan_$idx"
+        run_tsan_target() {
+          if [ "${#LIB_SRCS[@]}" -gt 0 ]; then
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+              ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              -fsanitize=thread "$src" "${LIB_SRCS[@]}" -o "$bin_tsan" || \
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+              ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              -fsanitize=thread "$src" -o "$bin_tsan"
+          else
+            "$CXX_BIN" ${BASE_WARN[@]+"${BASE_WARN[@]}"} -O1 -g -fno-omit-frame-pointer \
+              ${STDLIB_HARDEN_FAST[@]+"${STDLIB_HARDEN_FAST[@]}"} \
+              ${EXTRA_CXXFLAGS[@]+"${EXTRA_CXXFLAGS[@]}"} \
+              -fsanitize=thread "$src" -o "$bin_tsan"
+          fi
+          TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" "$bin_tsan"
+        }
+        run_gate "Gate 7b: ThreadSanitizer execution ($src)" run_tsan_target
+      fi
+    done
+  fi
 
   if [ -n "$BUILD_DIR" ] && [ -f "$BUILD_DIR/CTestTestfile.cmake" ] && command -v ctest >/dev/null 2>&1; then
+    CTEST_ASAN_OPTS="detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1"
+    if [ "$HAS_NATIVE_LSAN" -eq 1 ]; then
+      CTEST_ASAN_OPTS="$CTEST_ASAN_OPTS:detect_leaks=1"
+    fi
     run_gate "Gate 7c: CTest suite ($BUILD_DIR)" \
-      env ASAN_OPTIONS="detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1" \
+      env ASAN_OPTIONS="$CTEST_ASAN_OPTS" \
           UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" \
           TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" \
       ctest --test-dir "$BUILD_DIR" --output-on-failure

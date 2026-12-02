@@ -197,3 +197,12 @@ Run MSVC static analysis + C++ Core Guidelines checkers via:
 | `_Out_` / `_Outptr_` | Caller provides storage; callee **must** write before returning (`C6101`). `_Outptr_` guarantees non-null `*p` on success. |
 | `_Out_writes_(n)` / `_Out_writes_to_(cap, len)` | Callee writes up to `cap` elements and initializes `len` elements (`C6386` buffer write overrun check). |
 | `_Check_return_` | Equivalent to `[[nodiscard]]` for C/Win32 interfaces; flags ignored status returns (`C6031`). |
+
+---
+
+## 5. `MSVC v180` `__declspec` Layout, Aliasing & SEH Rules (`refs/cpp-cpp-msvc-180.pdf`)
+
+- **`__declspec(empty_bases)` (p. 1084):** Activates full Empty Base Class Optimization across multiple empty base classes on MSVC. **ABI-breaking**—apply identically in every translation unit sharing the struct definition.
+- **`__declspec(allocator)` / `restrict` / `noalias` (p. 1052, 1095):** `allocator` tags custom heap wrappers for Visual Studio Memory Profiler snapshots; `restrict` marks returned pointers unaliased (`malloc`-like); `noalias` asserts a function touches *only* direct 1st-level pointer arguments (violating it silently miscompiles!).
+- **`__declspec(safebuffers)` & `no_sanitize_address` (p. 1101, 1112):** `safebuffers` suppresses `/GS` stack cookies (avoid outside audited leaf kernels); `no_sanitize_address` disables compiler ASan instrumentation on one function/global without turning off runtime interceptors.
+- **Structured Exception Handling (`__try`/`__except`/`__finally`, p. 845):** Never mix SEH `__try` and C++ `try` in the same function, never use `__ptr32` on 64-bit heaps (p. 145), and remember `/EHsc` does **not** run C++ destructors on hardware SEH faults (for `.NET` & `/clr` interop, see **`cpp-dotnet-interop-and-cli`**).

@@ -16,7 +16,7 @@ description: >-
 
 Multi-toolchain C++ engineering distilled from **Microsoft Visual Studio C++ Documentation (`MSVC v180`)**, ***Modern C++ From Zero to Professional* (Ch. 2, 33, 47)**, and **ISO C++ SD-6 (`<version>`)**, verified on Clang 21.
 
-> **Scope Distinction:** Use **`cpp-compilers-portability-and-msvc`** for GCC/Clang/MSVC compiler flags, `<windows.h>`/CRT pitfalls, STL implementation divergence, DLL visibility/ABI boundaries, SAL `/analyze`, and sanitizer/debugger workflows. Use **`cpp-cmake-modules-and-project-architecture`** for CMake targets/presets and C++20 modules; **`cpp-iso-cpp23`** for C++23 language/library features; and **`cpp-secure-coding-and-hardening`** for binary hardening flags (`_FORTIFY_SOURCE`, `/guard:cf`, `/Qspectre`).
+> **Scope Distinction:** Use **`cpp-compilers-portability-and-msvc`** for GCC/Clang/MSVC compiler flags, `<windows.h>`/CRT pitfalls, STL implementation divergence, DLL visibility/ABI boundaries, SAL `/analyze`, and sanitizer/debugger workflows. Use **`cpp-dotnet-interop-and-cli`** for `.NET` (`[LibraryImport]`, `SafeHandle`, `NativeAOT`, and Windows `/clr` `C++/CLI`) interop; **`cpp-cmake-modules-and-project-architecture`** for CMake targets/presets and C++20 modules; **`cpp-iso-cpp23`** for C++23 language/library features; and **`cpp-secure-coding-and-hardening`** for binary hardening flags (`_FORTIFY_SOURCE`, `/guard:cf`, `/Qspectre`).
 
 ## Cross-Toolchain Portability & ABI Rules
 

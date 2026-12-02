@@ -1,6 +1,6 @@
 # cpp-skills
 
-A curated collection of **29 progressive-disclosure C++20 / C++23 engineering skills** for AI coding agents, spanning modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) portability, OpenSSF & SEI CERT C++ binary hardening, LLVM Clang `Sema`/Static Analyzer/Sanitizer multi-layer verification, embedded/SIMD/async-networking systems, and a complete **Universal Mathematical Planning Engine** stack (parent `Plan` aggregate, bidirectional Prediction ↔ Resource Efficiency, production frontiers & SFA, Lagrangian/LP/MILP/SAA/CVaR optimization, CPM/PERT/DES scheduling, spatial geometry, receding-horizon MPC, and mandatory statistical credibility gates).
+A curated collection of **30 progressive-disclosure C++20 / C++23 & `.NET` interop engineering skills** for AI coding agents, spanning modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) portability, two-track `.NET 8/10+` (`[LibraryImport]` / `SafeHandle` / `NativeAOT`) & Windows `C++/CLI` (`/clr`) interop, OpenSSF & SEI CERT C++ binary hardening, LLVM Clang `Sema`/Static Analyzer/Sanitizer + end-of-slice leak verification, embedded/SIMD/async-networking systems, and a complete **Universal Mathematical Planning Engine** stack (parent `Plan` aggregate, bidirectional Prediction ↔ Resource Efficiency, production frontiers & SFA, Lagrangian/LP/MILP/SAA/CVaR optimization, CPM/PERT/DES scheduling, spatial geometry, receding-horizon MPC, and mandatory statistical credibility gates).
 
 ## Architecture & Design Principles
 
@@ -16,12 +16,12 @@ skills/
 ```
 
 - **Modern C++20 / C++23 + C-ABI Clean:** Supports zero-allocation SoA kernels (`alignas(64)`, pass-by-value `ScratchArena`, standard-layout `extern "C"` structs) paired with modern C++23 `std::mdspan`, `<concepts>`, `constexpr` / `consteval` / `constinit`, `std::expected`, `std::jthread`, and target-centric Modern CMake (`3.28+`).
-- **Compile- & Sanitizer-Verified:** Standalone code blocks across all 63 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, and ThreadSanitizer.
-- **Empirically Verified Toolchain Portability:** Explicitly documents compiler vs. standard-library splits across **LLVM Clang / Apple Clang (`libc++`)**, **GCC (`libstdc++`)**, and **Microsoft Visual C++ (`MSVC v180` STL)** with `<version>` SD-6 feature-test guards and portable fallbacks.
+- **Compile- & Sanitizer-Verified:** Standalone code blocks across all 66 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, LeakSanitizer, and ThreadSanitizer (plus `.NET 10` `[LibraryImport]` interop harnesses).
+- **Empirically Verified Toolchain Portability:** Explicitly documents compiler vs. standard-library splits across **LLVM Clang / Apple Clang (`libc++`)**, **GCC (`libstdc++`)**, and **Microsoft Visual C++ (`MSVC v180` STL & `.NET` / `C++/CLI`)** with `<version>` SD-6 feature-test guards and portable fallbacks.
 
 ---
 
-## Skill Catalog (29 Skills Across 7 Tiers)
+## Skill Catalog (30 Skills Across 7 Tiers)
 
 ### Tier 1 — Core Language, Ownership & Object Model
 
@@ -54,7 +54,8 @@ skills/
 | Skill | Focus & Key Coverage | Reference Guides |
 | :--- | :--- | :--- |
 | [`cpp-cmake-modules-and-project-architecture`](./skills/cpp-cmake-modules-and-project-architecture/SKILL.md) | Target-centric Modern CMake (`3.28+`), `CMakePresets.json`, pinned `vcpkg.json` manifests, header/ODR hygiene (`SF`), out-of-line `unique_ptr<Impl>` Pimpl, C++20/23 `FILE_SET CXX_MODULES` (`clang-scan-deps`), and `CTest`/GoogleTest | `modern-cmake-presets-and-vcpkg.md`, `cpp20-modules-headers-and-odr.md`, `project-layout-pimpl-and-googletest.md` |
-| [`cpp-compilers-portability-and-msvc`](./skills/cpp-compilers-portability-and-msvc/SKILL.md) | GCC / Clang / MSVC (`v180`) flag translation (`/W4 /permissive- /Zc:__cplusplus /Zc:preprocessor /utf-8`), `NOMINMAX`, SD-6 `<version>` macros, `-fvisibility=hidden` vs. `__declspec`, C-ABI Hourglass DLLs, SAL `/analyze`, and sanitizers/LLDB/GDB | `gcc-clang-msvc-flags-and-conformance.md`, `dll-visibility-abi-and-sal-analysis.md`, `sanitizers-lldb-gdb-and-diagnostics.md` |
+| [`cpp-compilers-portability-and-msvc`](./skills/cpp-compilers-portability-and-msvc/SKILL.md) | GCC / Clang / MSVC (`v180`) flag translation (`/W4 /permissive- /Zc:__cplusplus /Zc:preprocessor /utf-8`), `NOMINMAX`, SD-6 `<version>` macros, `-fvisibility=hidden` vs. `__declspec`, C-ABI Hourglass DLLs, SAL `/analyze`, SEH, and sanitizers/LLDB/GDB | `gcc-clang-msvc-flags-and-conformance.md`, `dll-visibility-abi-and-sal-analysis.md`, `sanitizers-lldb-gdb-and-diagnostics.md` |
+| [`cpp-dotnet-interop-and-cli`](./skills/cpp-dotnet-interop-and-cli/SKILL.md) | Two-track `.NET 8/10+` (`CoreCLR`/`NativeAOT`/`MAUI`) & Windows `MSVC v180` `C++/CLI` (`/clr:netcore`) interop: `extern "C"` Hourglass ABIs, `[LibraryImport]`, `SafeHandle`, `NativeMemory.AlignedAlloc(64)` SIMD buffers, `[UnmanagedCallersOnly]`, `~T`/`!T` `pin_ptr`/`auto_gcroot`, and atomic native-leak telemetry + `dotnet-counters`/`dotnet-gcdump` | `dotnet-libraryimport-safehandle-and-simd-abi.md`, `msvc-cpp-cli-clr-seh-and-hybrid-diagnostics.md` |
 | [`cpp-performance-and-low-level-memory`](./skills/cpp-performance-and-low-level-memory/SKILL.md) | Data-Oriented Design (SoA, hot/cold splitting), SBO, `<memory_resource>` (`pmr::monotonic_buffer_resource`, pool allocators), `std::bit_cast` strict-aliasing safety, and `construct_at`/`launder`/`start_lifetime_as` | `cache-locality-pmr-and-arenas.md`, `bit-cast-aliasing-and-object-lifetime.md` |
 
 ### Tier 5 — Security, Modernization, Code Review & Verification
@@ -63,8 +64,8 @@ skills/
 | :--- | :--- | :--- |
 | [`cpp-secure-coding-and-hardening`](./skills/cpp-secure-coding-and-hardening/SKILL.md) | `_LIBCPP_HARDENING_MODE_FAST` / `_GLIBCXX_ASSERTIONS` / MSVC `/sdl`, OpenSSF (2026) flags (`_FORTIFY_SOURCE=3`, `-fstrict-flex-arrays=3`, `-fzero-call-used-regs`, CET/PAC+BTI, RELRO/PIE), SEI CERT C++ rules, `SecretBuffer`, `libFuzzer`, and SHA-pinned SBOMs | `openssf-compiler-stdlib-and-linker-hardening.md`, `cert-cpp-memory-lifetime-and-oop-rules.md`, `fuzzing-sanitizers-and-supply-chain-sbom.md` |
 | [`cpp-core-guidelines-and-modernization`](./skills/cpp-core-guidelines-and-modernization/SKILL.md) | Core Guidelines philosophy (`P.1–P.13`), naming/layout (`NL`), debunking C++ myths (`NR`), GSL (`not_null`, `narrow`), and legacy C / C++98 -> C++20/23 refactoring playbooks (`CPL`, `App. B`) | `core-guidelines-philosophy-naming-and-myths.md`, `legacy-cpp98-and-c-style-modernization.md` |
-| [`cpp-code-review`](./skills/cpp-code-review/SKILL.md) | Severity-tiered C++ PR & codebase audit workflow: mechanical compiler/sanitizer/`clang-tidy` gate + Blocker/High/Medium/Low review passes | `cpp-review-checklist-and-clang-tidy.md` |
-| [`cpp-verification-and-static-analysis`](./skills/cpp-verification-and-static-analysis/SKILL.md) | 6-layer compiler/analyzer/runtime verification + `scripts/verify_cpp.sh`: Clang Lifetime Safety (`-flifetime-safety`, `[[clang::lifetimebound]]`), Safe Buffers (`-Wunsafe-buffer-usage`), Thread Safety (`-Wthread-safety`), Function Effects (`[[clang::nonblocking]]`), `--analyze` (`-analyzer-werror`), `NOLINT` governance, `constexpr` `ByteCode` UB/leak oracles, `-Xclang -verify` negative tests, and `libc++` Hardening + `ASan`/`UBSan`/`TSan`/`TySan`/`RTSan` | `clang-sema-lifetime-buffers-and-effects.md`, `static-analyzer-clang-tidy-and-nolint-audit.md`, `constexpr-oracles-negative-tests-and-sanitizers.md` |
+| [`cpp-code-review`](./skills/cpp-code-review/SKILL.md) | Severity-tiered C++ PR & snippet audit workflow: mechanical gate + line-by-line Handle-to-Owner provenance tracing (`std::mdspan`, `Eigen`, `ScratchArena`, async lambdas/coroutines, and `.NET` P/Invoke/`/clr`) | `cpp-review-checklist-and-clang-tidy.md`, `memory-safety-audit.md` |
+| [`cpp-verification-and-static-analysis`](./skills/cpp-verification-and-static-analysis/SKILL.md) | 6-layer compiler/analyzer/runtime verification + `scripts/verify_cpp.sh` & `scripts/check_slice_memory.sh`: Clang Lifetime Safety (`-flifetime-safety`), Safe Buffers (`-Wunsafe-buffer-usage`), Thread Safety, Function Effects, `--analyze`, `clang-tidy`, `constexpr` `ByteCode` UB/leak oracles, `-Xclang -verify`, `ASan`/`UBSan`/`LSan`/`leaks`, and `.NET` zero-leak slice gates | `clang-sema-lifetime-buffers-and-effects.md`, `static-analyzer-clang-tidy-and-nolint-audit.md`, `constexpr-oracles-negative-tests-and-sanitizers.md` |
 
 ### Tier 6 — Embedded, SIMD / Linear Algebra & Async Networking
 
@@ -104,14 +105,16 @@ Every vertical slice of the Universal Mathematical Planning Engine maps directly
 
 ---
 
-## Installation
+## Installation & Automatic End-of-Slice Memory Gate
 
-### Project-Scoped (Shared via Version Control)
-Copy or symlink all skills (or selected skills) into your repository's `.agents/skills/` directory:
+### Project-Scoped (Skills + Mandatory Slice-Completion `Stop` Hook)
+Copy the skills and `.agents/` lifecycle hooks into your C++ or `.NET + C++` repository so the agent automatically runs `check_slice_memory.sh` (static analysis, `ASan`/`UBSan`/`LSan`/`leaks`, and `.NET` `SafeHandle`/zero-leak interop gates) before any vertical slice can be marked complete:
 
 ```sh
-mkdir -p /path/to/your-cpp-project/.agents/skills
-cp -R skills/cpp-* /path/to/your-cpp-project/.agents/skills/
+mkdir -p /path/to/your-project/.agents/skills
+cp -R skills/cpp-* /path/to/your-project/.agents/skills/
+cp -R .agents/hooks .agents/hooks.json /path/to/your-project/.agents/
+cp AGENTS.md /path/to/your-project/
 ```
 
 ### Machine-Global (Available Across All Workspaces)

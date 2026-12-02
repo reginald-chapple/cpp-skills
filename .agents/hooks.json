@@ -1,0 +1,27 @@
+{
+  "pdf-context-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_large_pdf.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "slice-memory-safety-gate": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/stop_slice_memory_gate.py",
+        "timeout": 60
+      }
+    ]
+  }
+}
