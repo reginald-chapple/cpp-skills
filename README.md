@@ -1,6 +1,6 @@
 # cpp-skills
 
-A curated collection of **30 progressive-disclosure C++20 / C++23 & `.NET` interop engineering skills** for AI coding agents, spanning modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) portability, two-track `.NET 8/10+` (`[LibraryImport]` / `SafeHandle` / `NativeAOT`) & Windows `C++/CLI` (`/clr`) interop, OpenSSF & SEI CERT C++ binary hardening, LLVM Clang `Sema`/Static Analyzer/Sanitizer + end-of-slice leak verification, embedded/SIMD/async-networking systems, and a complete **Universal Mathematical Planning Engine** stack (parent `Plan` aggregate, bidirectional Prediction ↔ Resource Efficiency, production frontiers & SFA, Lagrangian/LP/MILP/SAA/CVaR optimization, CPM/PERT/DES scheduling, spatial geometry, receding-horizon MPC, and mandatory statistical credibility gates).
+A curated collection of **34 progressive-disclosure C++20 / C++23 & `.NET` interop engineering skills** for AI coding agents, spanning modern ISO C++23 language & library idioms, RAII & ownership, generic programming & Concepts, concurrency & coroutines, Modern CMake (`3.28+`) & C++20 modules, GCC/Clang/MSVC (`v180`) portability, two-track `.NET 8/10+` (`[LibraryImport]` / `SafeHandle` / `NativeAOT`) & Windows `C++/CLI` (`/clr`) interop, OpenSSF & SEI CERT C++ binary hardening, LLVM Clang `Sema`/Static Analyzer/Sanitizer + end-of-slice leak verification, embedded/SIMD/async-networking systems, a complete **Universal Mathematical Planning Engine** stack (parent `Plan` aggregate, bidirectional Prediction ↔ Resource Efficiency, production frontiers & SFA, Lagrangian/LP/MILP/SAA/CVaR optimization, CPM/PERT/DES scheduling, spatial geometry, receding-horizon MPC, and mandatory statistical credibility gates), and a production **Digital Video Media, Codecs, FFmpeg (`libav*`) & GPU Hardware Streaming Engine** stack (`ISOBMFF`/`CMAF`/`EBML`/`MPEG-TS` + `libFuzzer`, `BT.601`/`709`/`2020`/`HDR PQ`/`HLG` + `VBV`/`ABR`, zero-leak `libav*` & `AVFilterGraph`, Apple `VideoToolbox` & NVIDIA `NVENC`/`NVDEC 13.1`, and bounded `.NET` Hourglass media pipelines).
 
 ## Architecture & Design Principles
 
@@ -16,12 +16,12 @@ skills/
 ```
 
 - **Modern C++20 / C++23 + C-ABI Clean:** Supports zero-allocation SoA kernels (`alignas(64)`, pass-by-value `ScratchArena`, standard-layout `extern "C"` structs) paired with modern C++23 `std::mdspan`, `<concepts>`, `constexpr` / `consteval` / `constinit`, `std::expected`, `std::jthread`, and target-centric Modern CMake (`3.28+`).
-- **Compile- & Sanitizer-Verified:** Standalone code blocks across all 66 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, LeakSanitizer, and ThreadSanitizer (plus `.NET 10` `[LibraryImport]` interop harnesses).
+- **Compile- & Sanitizer-Verified:** Standalone code blocks across all 74 reference guides were compiled under strict warnings (`-std=c++23 -Wall -Wextra -Wpedantic -Werror`) and validated with AddressSanitizer, UndefinedBehaviorSanitizer, LeakSanitizer, and ThreadSanitizer (plus `.NET 10` `[LibraryImport]` interop harnesses).
 - **Empirically Verified Toolchain Portability:** Explicitly documents compiler vs. standard-library splits across **LLVM Clang / Apple Clang (`libc++`)**, **GCC (`libstdc++`)**, and **Microsoft Visual C++ (`MSVC v180` STL & `.NET` / `C++/CLI`)** with `<version>` SD-6 feature-test guards and portable fallbacks.
 
 ---
 
-## Skill Catalog (30 Skills Across 7 Tiers)
+## Skill Catalog (34 Skills Across 8 Tiers)
 
 ### Tier 1 — Core Language, Ownership & Object Model
 
@@ -88,6 +88,15 @@ skills/
 | [`cpp-probabilistic-forecasting-choice-and-qmc`](./skills/cpp-probabilistic-forecasting-choice-and-qmc/SKILL.md) | Unified $K=1\dots K\ge 2$ prediction: shifted `log1p` LSE, Welford/Chan covariance, Conjugate NIG Student-$t$, Householder-QR IRLS GLMs, Joseph Kalman/UKF, Hunter MM Plackett–Luce, Nested/Mixed Logit, Pearl `do`-counterfactuals, Owen-scrambled Sobol QMC (`normsinv`), Leapfrog HMC, Sobol $S_i/S_{Ti}$, and MAUT/EVPI | `glms-conjugate-nig-kalman-and-choice-models.md`, `sobol-qmc-hmc-sensitivity-and-evpi.md` |
 | [`cpp-simulation-credibility-scoring-and-realtime-streaming`](./skills/cpp-simulation-credibility-scoring-and-realtime-streaming/SKILL.md) | Mandatory convergence/tail gates (Vehtari folded split-$\hat{R}\le 1.01$, Bulk/Tail `ESS`, PSIS Pareto $\hat{k}\le 0.70$), strictly proper scoring (`CRPS`, Log, Brier, Energy), `MMS`/`GCI`/`SBC` (`NASA-HDBK-7009B`), 3-tier `Perm`/`Epoch`/by-value `Scratch` arenas, `AtomicTripleBuffer` + `SpscCommandRing`, and binary WebSocket SoA WebGL framing | `rhat-ess-psis-proper-scoring-and-vv.md`, `three-tier-arenas-triple-buffer-and-ws-streaming.md` |
 
+### Tier 8 — Digital Video Media, Codecs, FFmpeg (`libav*`) & Hardware Streaming Engines
+
+| Skill | Focus & Key Coverage | Reference Guides |
+| :--- | :--- | :--- |
+| [`cpp-media-containers-and-bitstream-parsing`](./skills/cpp-media-containers-and-bitstream-parsing/SKILL.md) | Zero-pointer-arithmetic `SpanReader`, iterative `ISOBMFF` / `MP4` / `CMAF` (`ftyp`/`moov`/`stsd` 86-byte `VisualSampleEntry`/`moof`/`tfdt`/`trun`), `EBML` VINTs, `MPEG-TS` 188-byte `PAT`/`PMT`/`PES` 33-bit 90 kHz timestamps, Annex B ↔ `avcC`/`hvcC`, zero-alloc RBSP `0x000003` stripping, Exp-Golomb `ue`/`se` H.264 `SPS` crop math, `AV1` OBU `LEB128`, and `libFuzzer` + `ASan`/`UBSan` harnesses | `isobmff-mp4-cmaf-ebml-and-ts-containers.md`, `nal-bitstreams-exp-golomb-sps-and-libfuzzer.md` |
+| [`cpp-video-compression-color-and-abr`](./skills/cpp-video-compression-color-and-abr/SKILL.md) | 64-byte strided `YUV420P`/`NV12`/`P010LE` (`[15:6]`) `std::mdspan` planes, `BT.601`/`BT.709`/`BT.2020` studio vs. full-range transforms, `SMPTE ST 2084` (`PQ`) & `BT.2100` (`HLG`) HDR math, `PSNR`/`SSIM` gates, 128-bit overflow-free `PTS`/`DTS` rescaling & 33-bit `MPEG-TS` wrap unwrapping, `VBV`/`HRD` leaky-bucket verification, closed-GOP `IDR` lockstep, RFC 6381 `CODECS`, and `HLS`/`DASH`/`CMAF` `.m4s` ladders | `pixel-layouts-color-spaces-and-hdr-math.md`, `rational-timebases-gop-rate-control-and-cmaf-abr.md` |
+| [`cpp-ffmpeg-libav-and-filtergraphs`](./skills/cpp-ffmpeg-libav-and-filtergraphs/SKILL.md) | Stateless `unique_ptr` `libav*` RAII deleters, `CustomAvioReader` (freeing reallocatable `ctx->buffer` without `void**` aliasing UB), `AVIOInterruptCB` cooperative abort, `AVBufferRef` COW lifetimes, 4-state `send`/`receive` + two-stage `nullptr` EOF draining, `AV_CODEC_FLAG_GLOBAL_HEADER` & post-`write_header` `time_base` rescaling, multi-rendition `AVFilterGraph` (`split`/`scale`/`ebur128`/trick-play sprites), and FFmpeg 6/7+ `AVChannelLayout` + `AVAudioFifo` AAC framing | `libav-raii-send-receive-and-cmaf-remuxing.md`, `avfiltergraph-multi-rendition-audio-and-sprites.md` |
+| [`cpp-hardware-video-acceleration-and-pipelines`](./skills/cpp-hardware-video-acceleration-and-pipelines/SKILL.md) | Apple `VideoToolbox` (`VT*SessionInvalidate` before `CFRelease`, `CVPixelBufferPool` `IOSurface` zero-copy, `VTMultiPassStorage`), NVIDIA Video Codec SDK `13.1` (`nvEncodeAPI.h`/`cuviddec.h` UB-free struct-versioning, RAII bitstream locks, DPB surface pools), FFmpeg `AVHWFramesContext` zero-copy rules, TSan-clean `BoundedMediaQueue<T>`, SBO value-based `AnyMediaStage` Type Erasure, and versioned `extern "C"` Hourglass ABIs with `.NET 8/10` `[LibraryImport]` `SafeHandle` stress harnesses | `videotoolbox-nvenc-nvdec-and-zero-copy-gpu.md`, `bounded-media-pipelines-type-erasure-and-hourglass-abi.md` |
+
 ---
 
 ## Universal Mathematical Planning System — Vertical-Slice Skill Map
@@ -102,6 +111,20 @@ Every vertical slice of the Universal Mathematical Planning Engine maps directly
 | **Slices 8–10:** `L-BFGS-B` Setpoints, Shared-Budget Brent Lagrangian Duals & Sobol `SAA` Optimality Gaps | `cpp-resource-efficiency-frontiers-and-dual-optimization`, `cpp-linear-integer-and-stochastic-optimization`, `cpp-simulation-credibility-scoring-and-realtime-streaming` |
 | **Slice 11:** `CPM`, `PERT`, `RCPSP` & Temporal/Spatial Constraints | `cpp-scheduling-graphs-and-discrete-event-simulation`, `cpp-computational-geometry-and-spatial-planning` |
 | **Slices 12–15:** Multi-Objective Pareto/Lexicographic/Goal Trade-Offs, Receding-Horizon `MPC`, `DomainAdapter` & End-to-End Loop | `cpp-universal-plan-architecture-mpc-and-adaptation`, `cpp-simulation-credibility-scoring-and-realtime-streaming`, `cpp-networking-and-async-io` |
+
+---
+
+## Production Video Media Engine — Vertical-Slice & Kata Skill Map
+
+Every stage of a native C++23 / `.NET` video media processing and ABR transcoding engine maps onto dedicated skills in Tier 8 and foundational safety tiers:
+
+| Vertical Slice / Engineering Kata | Primary Skills to Activate |
+| :--- | :--- |
+| **Slice 1 (Kata #1):** Fuzz-Hardened Binary Container & Bitstream Probe (`ISOBMFF` / `CMAF` / `EBML` / `MPEG-TS` / `SPS` + `libFuzzer`) | `cpp-media-containers-and-bitstream-parsing`, `cpp-secure-coding-and-hardening`, `cpp-verification-and-static-analysis` |
+| **Slice 2:** Uncompressed Pixel Planes (`YUV420P`/`NV12`/`P010LE`), `BT.601`/`709`/`2020`, `HDR PQ`/`HLG` & `PSNR`/`SSIM` Quality Gates | `cpp-video-compression-color-and-abr`, `cpp-simd-and-linear-algebra`, `cpp-iso-cpp23` |
+| **Slice 3 (Kata #2):** Zero-Leak `libav*` Send/Receive, Multi-Rendition `AVFilterGraph`, `EBU R128` Audio & `CMAF` `.m4s` ABR Packaging | `cpp-ffmpeg-libav-and-filtergraphs`, `cpp-video-compression-color-and-abr`, `cpp-raii-move-semantics-and-smart-pointers` |
+| **Slice 4:** Zero-Copy GPU Hardware Decode/Scale/Encode (`VideoToolbox`, `NVENC`/`NVDEC 13.1`, `D3D11VA`, `VAAPI` & `AVHWFramesContext`) | `cpp-hardware-video-acceleration-and-pipelines`, `cpp-ffmpeg-libav-and-filtergraphs` |
+| **Slice 5 (Kata #3):** Bounded Backpressure Pipeline, SBO Type-Erased Stages & `.NET 8/10` `SafeHandle` Hourglass Cancel Stress Engine | `cpp-hardware-video-acceleration-and-pipelines`, `cpp-dotnet-interop-and-cli`, `cpp-concurrency-atomics-and-coroutines` |
 
 ---
 
@@ -138,6 +161,8 @@ Guidance across this collection is synthesized and verified against:
 - **Microsoft Learn** — *Microsoft C++, C, and Assembler Documentation (`MSVC v180`)*
 - **NASA-HDBK-7009B (2026)** & **ASME V&V 20 / 40** — Credibility of Computational Modeling, V&V, and UQ
 - **Mathematical Planning, Econometric Frontiers & Operations Research** — Kantorovich (`LP`), HiGHS, Byrd–Lu–Nocedal–Zhu (`L-BFGS-B`), Patriksson (Lagrangian Duals), Mak–Morton–Wood (`SAA` Optimality Gaps), Christensen–Jorgenson–Lau (`Translog`), Aigner–Lovell–Schmidt & Battese–Coelli (`SFA`), Duan (Smearing), Rockafellar–Uryasev (`CVaR`), Kenneth Train (*Discrete Choice Methods with Simulation*), Gneiting & Raftery (*Strictly Proper Scoring Rules*), Vehtari et al. (Split-$\hat{R}$, `ESS`, `PSIS`), and Joe–Kuo / Saltelli–Jansen (`Sobol QMC`)
+- **Digital Video, Codec & Streaming Standards** — ITU-T Rec. H.264 / ISO/IEC 14496-10 (`AVC`) & H.265 (`HEVC`), ISO/IEC 14496-12 (`ISOBMFF`) & 23000-19 (`CMAF`), IETF RFC 8794 (`EBML`), RFC 8216 (`HLS`), & RFC 6381 (`CODECS`), ITU-R BT.601 / BT.709 / BT.2020 / BT.2100 (`HLG`) & SMPTE ST 2084 (`PQ`), Keith Jack (*Video Demystified, 4th Ed.*), Iain E. Richardson (*The H.264 Advanced Video Compression Standard, 2nd Ed.*), and Thomas Sikora (*MPEG-1 and MPEG-2 Digital Video Coding Standards*)
+- **FFmpeg, GPU Video SDKs & Systems ABI Architecture** — FFmpeg `6.x`/`7.x`/`8.x` (`libavformat`, `libavcodec`, `libavfilter`, `libavutil`), Apple WWDC Session 513 (*Direct Access to Video Encoding and Decoding — `VideoToolbox`*), NVIDIA Video Codec SDK `13.1` (`NVENC` / `NVDEC`), Martin Reddy (*API Design for C++*), Klaus Iglberger (*C++ Software Design*), and Anthony Williams (*C++ Concurrency in Action, 2nd Ed.*)
 - **Ayman Alheraki** — *Modern C++ From Zero to Professional* (2026)
 - **Bruce Eckel** — *Thinking in C++, 2nd Edition*
 
