@@ -69,3 +69,5 @@ Testing/
 
 apps/
 refs/
+
+.DS_Store
