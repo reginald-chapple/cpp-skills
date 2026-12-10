@@ -15,7 +15,7 @@ description: >-
 
 Definitive multithreading, synchronization, memory-model, and coroutine guide distilled from **ISO C++ Core Guidelines (`CP.*`)**, **SEI CERT C++ (`CON50-CPP`–`CON56-CPP`, `EXP61-CPP`)**, **cppreference C++20/C++23**, **Eckel & Allison's *Thinking in C++, Vol. 2* (Ch. 21)**, and **Alheraki's *Modern C++ From Zero to Professional* (Ch. 35–37, 40)**.
 
-> **Scope Distinction:** Use **`cpp-concurrency-atomics-and-coroutines`** for `<thread>`, `<mutex>`, `<condition_variable>`, `<latch>`/`<barrier>`/`<semaphore>`, `<atomic>`, and `<coroutine>`/`<generator>`. Use **`cpp-networking-and-async-io`** for event-loop/socket reactor I/O, **`cpp-performance-and-low-level-memory`** for NUMA/arena tuning, and **`cpp-embedded-and-realtime`** for ISR/priority-inversion determinism.
+> **Scope Distinction:** Use **`cpp-concurrency-atomics-and-coroutines`** for `<thread>`, `<mutex>`, `<condition_variable>`, `<latch>`/`<barrier>`/`<semaphore>`, `<atomic>`, and `<coroutine>`/`<generator>`. Use **`cpp-lock-free-algorithms-and-aba-prevention`** for non-blocking algorithms, ABA defenses, bounded MPMC queues, and seqlocks; **`cpp-safe-memory-reclamation-schemes`** for SMR taxonomy, internals, and `xenium`; **`cpp-hazard-pointers-and-rcu`** for C++26 `<hazard_pointer>`/`<rcu>` application APIs and snapshot publication; **`cpp-concurrency-verification-and-thread-safety-analysis`** for Rust-parity Clang TSA and TSan/ASan stress harnesses; **`cpp-networking-and-async-io`** for event-loop/socket reactor I/O; **`cpp-performance-and-low-level-memory`** for NUMA/arena tuning; and **`cpp-embedded-and-realtime`** for ISR/priority-inversion determinism.
 
 ## High-Priority Concurrency, Atomic & Coroutine Rules
 

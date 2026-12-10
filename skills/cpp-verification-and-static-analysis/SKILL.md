@@ -19,7 +19,7 @@ description: >-
 
 Compiler-grade verification workflow synthesized from **LLVM Clang `Sema` / `AST` (`ByteCode` interpreter)**, **Clang Lifetime / Safe-Buffers / Thread-Safety / Function-Effect Analyses**, **Clang Static Analyzer**, **`clang-tidy`**, and **`libc++` Hardening**, empirically verified on Apple Clang 21.
 
-> **Scope Distinction:** Use **`cpp-verification-and-static-analysis`** to mechanically *prove* C++ code is sound across compiler front-end contracts, symbolic execution, `constexpr` UB oracles, negative compile-fail tests, and sanitizers. Pair with **`cpp-code-review`** for human PR diff checklists, **`cpp-secure-coding-and-hardening`** for release binary exploit mitigations (`_FORTIFY_SOURCE=3`, CET/PAC, SBOMs), and **`cpp-compilers-portability-and-msvc`** for MSVC/GCC/DLL ABI portability.
+> **Scope Distinction:** Use **`cpp-verification-and-static-analysis`** to mechanically *prove* C++ code is sound across compiler front-end contracts, symbolic execution, `constexpr` UB oracles, negative compile-fail tests, and sanitizers. Pair with **`cpp-concurrency-verification-and-thread-safety-analysis`** for Rust-parity `Guarded<T>` / Clang TSA / TSan+ASan lock-free stress harnesses, **`cpp-code-review`** for human PR diff checklists, **`cpp-secure-coding-and-hardening`** for release binary exploit mitigations (`_FORTIFY_SOURCE=3`, CET/PAC, SBOMs), and **`cpp-compilers-portability-and-msvc`** for MSVC/GCC/DLL ABI portability.
 
 ## The 6-Layer C++ Verification Ladder
 
